@@ -100,8 +100,10 @@ A separate PowerShell module in this repo for collecting Dell server configurati
 AsBuiltReport.Dell.iDRAC/
 ├── AsBuiltReport.Dell.iDRAC.psd1   # Module manifest
 ├── AsBuiltReport.Dell.iDRAC.psm1   # Auto-loads Public/ + Private/
+├── AsBuiltReport.Dell.iDRAC.json   # Report config (InfoLevels, HealthCheck)
 ├── Src/
 │   ├── Public/
+│   │   ├── Invoke-AsBuiltReport.Dell.iDRAC.ps1  # PScribo report renderer
 │   │   ├── Get-DellServerConfig.ps1       # Collect config via Redfish
 │   │   └── Compare-DellServerConfig.ps1   # Drift detection
 │   └── Private/
@@ -109,12 +111,14 @@ AsBuiltReport.Dell.iDRAC/
 │       └── Format-DriftReport.ps1         # Drift formatting helper
 └── Tests/
     └── Unit/
+        ├── Invoke-AsBuiltReport.Dell.iDRAC.Tests.ps1
         ├── Get-DellServerConfig.Tests.ps1
         └── Compare-DellServerConfig.Tests.ps1
 ```
 
 ### Public Functions
 
+- **`Invoke-AsBuiltReport.Dell.iDRAC`** — PScribo report renderer called by `New-AsBuiltReport`. Collects config from all targets, renders formatted sections (System, BIOS, Firmware, Storage, Network, Memory, Power, Thermal, iDRAC) using PScribo commands. When multiple targets are provided, automatically adds a Configuration Drift Analysis section comparing all servers against the first as baseline. Supports InfoLevel controls and HealthCheck highlighting.
 - **`Get-DellServerConfig`** — Connects to iDRAC via Redfish and collects: System info, BIOS settings, Firmware inventory, Storage (controllers/drives/volumes), Network adapters, Memory DIMMs, Power supplies, Thermal sensors, iDRAC configuration. Accepts pipeline input for multiple targets. Use `-Section` to limit collection.
 - **`Compare-DellServerConfig`** — Takes a reference (baseline) config and one or more difference configs. Walks each section property-by-property and emits `DellServerDriftResult` objects for every difference. Use `-Section` to filter, `-IncludeEqual` to see matching properties too.
 

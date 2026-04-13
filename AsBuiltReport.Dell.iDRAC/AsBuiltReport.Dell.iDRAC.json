@@ -1,0 +1,40 @@
+{
+    "Report": {
+        "Name": "Dell iDRAC As Built Report",
+        "Version": "0.1.0",
+        "Status": "InDevelopment",
+        "ShowHeaderFooter": true,
+        "ShowTableOfContents": true,
+        "ShowTableCaptions": true
+    },
+    "InfoLevel": {
+        "_comment": "0 = Disabled, 1 = Summary, 2 = Detailed",
+        "System": 1,
+        "BIOS": 1,
+        "Firmware": 1,
+        "Storage": 1,
+        "Network": 1,
+        "Memory": 1,
+        "Power": 1,
+        "Thermal": 1,
+        "iDRAC": 1
+    },
+    "HealthCheck": {
+        "System": {
+            "Status": true
+        },
+        "Storage": {
+            "DriveFailurePredicted": true,
+            "DriveStatus": true
+        },
+        "Memory": {
+            "DIMMStatus": true
+        },
+        "Thermal": {
+            "TemperatureStatus": true
+        },
+        "Power": {
+            "PSUStatus": true
+        }
+    }
+}

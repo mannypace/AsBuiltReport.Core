@@ -24,8 +24,17 @@
     # Minimum version of the PowerShell engine required by this module
     PowerShellVersion = '5.1'
 
+    # Modules that must be imported into the global environment prior to importing this module
+    RequiredModules = @(
+        @{
+            ModuleName = 'AsBuiltReport.Core';
+            ModuleVersion = '1.5.0'
+        }
+    )
+
     # Functions to export from this module
     FunctionsToExport = @(
+        'Invoke-AsBuiltReport.Dell.iDRAC',
         'Get-DellServerConfig',
         'Compare-DellServerConfig'
     )
