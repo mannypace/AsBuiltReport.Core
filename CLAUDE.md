@@ -90,6 +90,63 @@ When adding a new language string, add keys to **all** locale `.psd1` files (at 
 - New helper functions belong in `Src/Private/`; do not define functions inside report scripts.
 - PSScriptAnalyzer excluded rules are defined in `.github/workflows/PSScriptAnalyzerSettings.psd1` — do not suppress rules outside that file.
 
+## AsBuiltReport.Dell.iDRAC Module
+
+A separate PowerShell module in this repo for collecting Dell server configuration via iDRAC Redfish API and detecting settings drift between servers.
+
+### Module Structure (`AsBuiltReport.Dell.iDRAC/`)
+
+```
+AsBuiltReport.Dell.iDRAC/
+├── AsBuiltReport.Dell.iDRAC.psd1   # Module manifest
+├── AsBuiltReport.Dell.iDRAC.psm1   # Auto-loads Public/ + Private/
+├── Src/
+│   ├── Public/
+│   │   ├── Get-DellServerConfig.ps1       # Collect config via Redfish
+│   │   └── Compare-DellServerConfig.ps1   # Drift detection
+│   └── Private/
+│       ├── Invoke-RedfishRequest.ps1      # Authenticated REST helper
+│       └── Format-DriftReport.ps1         # Drift formatting helper
+└── Tests/
+    └── Unit/
+        ├── Get-DellServerConfig.Tests.ps1
+        └── Compare-DellServerConfig.Tests.ps1
+```
+
+### Public Functions
+
+- **`Get-DellServerConfig`** — Connects to iDRAC via Redfish and collects: System info, BIOS settings, Firmware inventory, Storage (controllers/drives/volumes), Network adapters, Memory DIMMs, Power supplies, Thermal sensors, iDRAC configuration. Accepts pipeline input for multiple targets. Use `-Section` to limit collection.
+- **`Compare-DellServerConfig`** — Takes a reference (baseline) config and one or more difference configs. Walks each section property-by-property and emits `DellServerDriftResult` objects for every difference. Use `-Section` to filter, `-IncludeEqual` to see matching properties too.
+
+### Private Functions
+
+- **`Invoke-RedfishRequest`** — Authenticated REST client for iDRAC Redfish API. Handles Basic auth, self-signed cert bypass (PS 5.1 and 7+), pagination via `@odata.nextLink`, and error translation (401/403/404).
+- **`Format-DriftReport`** — Creates standardized `DellServerDriftResult` output objects.
+
+### Running Dell iDRAC Tests
+
+```powershell
+# Run all Dell iDRAC module tests
+Invoke-Pester -Path ./AsBuiltReport.Dell.iDRAC/Tests/
+
+# Run a specific test file
+Invoke-Pester -Path ./AsBuiltReport.Dell.iDRAC/Tests/Unit/Compare-DellServerConfig.Tests.ps1
+```
+
+### Data Sections Collected
+
+| Section | Redfish Endpoint | Key Properties |
+|---------|-----------------|----------------|
+| System | `/redfish/v1/Systems/System.Embedded.1` | Model, SerialNumber, Processors, Memory |
+| BIOS | `.../Bios` | All BIOS attributes (BootMode, SysProfile, etc.) |
+| Firmware | `/redfish/v1/UpdateService/FirmwareInventory` | Component name, version, updateable |
+| Storage | `.../Storage` | Controllers, drives, volumes, RAID config |
+| Network | `.../NetworkAdapters` | Adapters, ports, link status, MAC |
+| Memory | `.../Memory` | DIMMs, capacity, type, speed, manufacturer |
+| Power | `/redfish/v1/Chassis/.../Power` | PSUs, wattage, efficiency, consumption |
+| Thermal | `/redfish/v1/Chassis/.../Thermal` | Temperatures, fans, health status |
+| iDRAC | `/redfish/v1/Managers/iDRAC.Embedded.1` | Firmware, model, network config |
+
 ## Branch and PR Workflow
 
 - All pull requests target the `dev` branch (not `master`).
