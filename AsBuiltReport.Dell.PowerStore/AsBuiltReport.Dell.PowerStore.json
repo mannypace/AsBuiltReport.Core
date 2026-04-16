@@ -1,0 +1,40 @@
+{
+    "Report": {
+        "Name": "Dell PowerStore As Built Report",
+        "Version": "0.1.0",
+        "Status": "InDevelopment",
+        "ShowHeaderFooter": true,
+        "ShowTableOfContents": true,
+        "ShowTableCaptions": true
+    },
+    "InfoLevel": {
+        "_comment": "0 = Disabled, 1 = Summary, 2 = Detailed",
+        "Cluster": 1,
+        "Appliances": 1,
+        "Volumes": 1,
+        "Hosts": 1,
+        "Protection": 1,
+        "Network": 1,
+        "Hardware": 1,
+        "FileSystems": 1,
+        "Replication": 1,
+        "Software": 1
+    },
+    "HealthCheck": {
+        "Cluster": {
+            "Status": true
+        },
+        "Volumes": {
+            "CapacityThreshold": true
+        },
+        "Hardware": {
+            "DriveStatus": true,
+            "NodeStatus": true,
+            "PSUStatus": true,
+            "FanStatus": true
+        },
+        "Replication": {
+            "SessionStatus": true
+        }
+    }
+}

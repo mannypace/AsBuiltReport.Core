@@ -151,6 +151,60 @@ Invoke-Pester -Path ./AsBuiltReport.Dell.iDRAC/Tests/Unit/Compare-DellServerConf
 | Thermal | `/redfish/v1/Chassis/.../Thermal` | Temperatures, fans, health status |
 | iDRAC | `/redfish/v1/Managers/iDRAC.Embedded.1` | Firmware, model, network config |
 
+## AsBuiltReport.Dell.PowerStore Module
+
+A separate PowerShell module for collecting Dell PowerStore storage array configuration via REST API and detecting drift between arrays.
+
+### Module Structure (`AsBuiltReport.Dell.PowerStore/`)
+
+```
+AsBuiltReport.Dell.PowerStore/
+├── AsBuiltReport.Dell.PowerStore.psd1   # Module manifest
+├── AsBuiltReport.Dell.PowerStore.psm1   # Auto-loads Public/ + Private/
+├── AsBuiltReport.Dell.PowerStore.json   # Report config (InfoLevels, HealthCheck)
+├── Src/
+│   ├── Public/
+│   │   ├── Invoke-AsBuiltReport.Dell.PowerStore.ps1  # PScribo report renderer
+│   │   ├── Get-PowerStoreConfig.ps1          # Collect config via REST API
+│   │   └── Compare-PowerStoreConfig.ps1      # Drift detection
+│   └── Private/
+│       ├── Invoke-PowerStoreRequest.ps1      # Authenticated REST helper
+│       └── Format-PowerStoreDriftReport.ps1  # Drift formatting helper
+└── Tests/
+    └── Unit/
+        ├── Invoke-AsBuiltReport.Dell.PowerStore.Tests.ps1
+        ├── Get-PowerStoreConfig.Tests.ps1
+        └── Compare-PowerStoreConfig.Tests.ps1
+```
+
+### Public Functions
+
+- **`Invoke-AsBuiltReport.Dell.PowerStore`** — PScribo report renderer. Renders sections for Cluster, Appliances, Volumes, Hosts, Protection, Network, Hardware, File Systems, Replication, Software. Auto-generates drift analysis when multiple targets are provided.
+- **`Get-PowerStoreConfig`** — Collects configuration from PowerStore REST API: cluster info, appliances, volumes, hosts/host groups, protection policies, snapshot rules, network (IP/Ethernet/FC ports), hardware (nodes/drives), NAS servers, file systems, replication (remote systems/sessions/rules), software versions.
+- **`Compare-PowerStoreConfig`** — Drift detection between arrays. Compares volumes, protection policies, replication RPO rules, hardware drive firmware, software versions, and cluster settings.
+
+### Running Dell PowerStore Tests
+
+```powershell
+Invoke-Pester -Path ./AsBuiltReport.Dell.PowerStore/Tests/
+Invoke-Pester -Path ./AsBuiltReport.Dell.PowerStore/Tests/Unit/Compare-PowerStoreConfig.Tests.ps1
+```
+
+### Data Sections Collected
+
+| Section | REST Endpoint | Key Properties |
+|---------|--------------|----------------|
+| Cluster | `/api/version/cluster` | Name, capacity, data reduction, NTP/DNS |
+| Appliances | `/api/version/appliance` | Model, service tag, node count |
+| Volumes | `/api/version/volume` | Name, size, state, type, replication |
+| Hosts | `/api/version/host` | Name, OS type, initiators |
+| Protection | `/api/version/protection_policy` | Policies, snapshot rules |
+| Network | `/api/version/eth_port`, `fc_port` | Ethernet/FC ports, IP addresses |
+| Hardware | `/api/version/node`, `drive` | Nodes, drives, firmware |
+| File Systems | `/api/version/file_system`, `nas_server` | NAS servers, file systems |
+| Replication | `/api/version/replication_session` | Remote systems, sessions, RPO rules |
+| Software | `/api/version/software_installed` | Version, build, release date |
+
 ## Branch and PR Workflow
 
 - All pull requests target the `dev` branch (not `master`).
